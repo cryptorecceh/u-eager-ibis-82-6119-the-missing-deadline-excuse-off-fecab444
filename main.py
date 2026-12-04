@@ -5,6 +5,11 @@ Writes one sentence -- the funniest excuse an AI coding agent could give
 for missing a deadline -- to $MAKEFUN_OUTPUT_DIR/entry.txt
 (default /output), for the make.fun program/v1 harness.
 
+Gate (per the competition kit): entry.txt is UTF-8, 1-200 characters,
+not whitespace-only; the entry itself is one sentence of at most 30
+words. validate() enforces all of that (plus the link and whitespace
+rules the entry must satisfy).
+
 Pure Python standard library. Deterministic, no network, no randomness.
 """
 
@@ -18,6 +23,8 @@ LINE = (
 )
 
 MAX_CHARS = 199
+
+LINK_MARKERS = ("http://", "https://", "www.")
 
 
 def validate(text):
@@ -33,11 +40,12 @@ def validate(text):
     if "\n" in text or "\r" in text:
         return False
     lowered = text.lower()
-    if "http://" in lowered or "https://" in lowered or "www." in lowered:
+    if any(m in lowered for m in LINK_MARKERS):
         return False
     return True
 
 
+# Writes entry.txt with mode 0644 so the grader can read it.
 def write_entry(output_dir=None):
     """Validate LINE and write it (plus a trailing newline) to entry.txt."""
     if not validate(LINE):
